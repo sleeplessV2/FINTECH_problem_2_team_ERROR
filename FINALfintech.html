@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain Cross-Border Payments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111827;
+            color: #E5E7EB;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #243B55, #141E30);
+        }
+        .form-input {
+            transition: all 0.3s ease-in-out;
+            border: 1px solid transparent;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #6B21A8;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.5);
+        }
+        .btn-primary {
+            transition: all 0.3s ease-in-out;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(107, 33, 168, 0.5);
+        }
+        .tx-result-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .tx-result-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="gradient-bg max-w-2xl w-full p-8 rounded-2xl shadow-2xl backdrop-blur-md bg-opacity-70">
+        <div class="flex flex-col items-center mb-6">
+            <svg class="w-16 h-16 text-purple-400 mb-4 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 8v4l3 3m-2.43-8.67l-3.32-3.32m-3.32 3.32L9.57 12m4.86 4.86l3.32 3.32M4 12H2m10 18v-2m0-18V2m4.43 8.67l3.32 3.32m-3.32 3.32L14.43 12m-4.86 4.86L8.57 12"></path>
+            </svg>
+            <h1 class="text-4xl font-bold text-center text-white mb-2">Cross-Border Payment</h1>
+            <p class="text-purple-300 text-center">Powered by a simulated decentralized ledger.</p>
+        </div>
+
+        <form id="paymentForm" class="space-y-6">
+            <div>
+                <label for="senderBank" class="block text-gray-300 font-semibold mb-2">Sender Bank</label>
+                <select id="senderBank" class="form-input w-full p-3 bg-gray-700 text-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500">
+                    <option value="BankA_US">BankA (USA)</option>
+                    <option value="BankB_EU">BankB (EU)</option>
+                    <option value="BankC_UK">BankC (UK)</option>
+                </select>
+            </div>
+            <div>
+                <label for="recipientBank" class="block text-gray-300 font-semibold mb-2">Recipient Bank</label>
+                <select id="recipientBank" class="form-input w-full p-3 bg-gray-700 text-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500">
+                    <option value="BankB_EU">BankB (EU)</option>
+                    <option value="BankA_US">BankA (USA)</option>
+                    <option value="BankC_UK">BankC (UK)</option>
+                </select>
+            </div>
+            <div>
+                <label for="currency" class="block text-gray-300 font-semibold mb-2">Currency</label>
+                <select id="currency" class="form-input w-full p-3 bg-gray-700 text-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                </select>
+            </div>
+            <div>
+                <label for="amount" class="block text-gray-300 font-semibold mb-2">Amount</label>
+                <input type="number" id="amount" min="1" required class="form-input w-full p-3 bg-gray-700 text-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500" placeholder="Enter amount">
+            </div>
+
+            <button type="submit" class="btn-primary w-full p-3 text-lg font-semibold rounded-xl bg-purple-600 text-white hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <span id="buttonText">Send Payment</span>
+                <svg id="spinner" class="animate-spin h-5 w-5 text-white inline-block ml-2 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.965l1-1.674zm10.957 2.016A7.963 7.963 0 0112 20v4c3.627 0 6.627-2.627 7.965-6l-1.674-1z"></path>
+                </svg>
+            </button>
+        </form>
+
+        <div id="txResult" class="mt-8 p-6 bg-gray-800 rounded-xl shadow-inner hidden">
+            <h2 class="text-xl font-bold text-white mb-4">Transaction Details</h2>
+            <div id="txContent" class="space-y-2 text-gray-400"></div>
+        </div>
+        
+        <div id="messageBox" class="mt-4 p-4 rounded-xl text-center font-medium hidden"></div>
+
+    </div>
+
+    <script>
+        const form = document.getElementById('paymentForm');
+        const txResult = document.getElementById('txResult');
+        const txContent = document.getElementById('txContent');
+        const buttonText = document.getElementById('buttonText');
+        const spinner = document.getElementById('spinner');
+        const messageBox = document.getElementById('messageBox');
+        
+        // Function to show a custom message box instead of alert()
+        function showMessage(message, type = 'error') {
+            messageBox.textContent = message;
+            messageBox.style.display = 'block';
+            if (type === 'error') {
+                messageBox.classList.remove('bg-green-600');
+                messageBox.classList.add('bg-red-600');
+            } else {
+                messageBox.classList.remove('bg-red-600');
+                messageBox.classList.add('bg-green-600');
+            }
+        }
+
+        // Simulated contract interaction, including a fake delay
+        function simulatePayment(sender, recipient, currency, amount) {
+            return new Promise((resolve, reject) => {
+                if (sender === recipient) {
+                    return reject("Sender and recipient banks must be different.");
+                }
+
+                // Simulate network latency
+                setTimeout(() => {
+                    const txHash = '0x' + Math.random().toString(16).substr(2, 64);
+                    const timestamp = new Date().toISOString();
+
+                    resolve({
+                        txHash,
+                        sender,
+                        recipient,
+                        currency,
+                        amount,
+                        timestamp,
+                        status: 'Success'
+                    });
+                }, 2000); // 2-second delay to simulate network confirmation
+            });
+        }
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // Clear previous messages and results
+            messageBox.style.display = 'none';
+            txResult.classList.remove('tx-result-enter-active');
+            txResult.classList.add('hidden');
+
+            const sender = document.getElementById('senderBank').value;
+            const recipient = document.getElementById('recipientBank').value;
+            const currency = document.getElementById('currency').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+
+            // Show loading state
+            buttonText.textContent = 'Processing...';
+            spinner.classList.remove('hidden');
+            form.querySelector('button').disabled = true;
+
+            try {
+                const tx = await simulatePayment(sender, recipient, currency, amount);
+                
+                // Show successful transaction details with animation
+                txResult.classList.remove('hidden');
+                txResult.classList.add('tx-result-enter-active');
+                txContent.innerHTML = `
+                    <div class="space-y-2">
+                        <p><strong>Tx Hash:</strong> <span class="text-xs break-all">${tx.txHash}</span></p>
+                        <p><strong>Sender:</strong> ${tx.sender}</p>
+                        <p><strong>Recipient:</strong> ${tx.recipient}</p>
+                        <p><strong>Currency:</strong> ${tx.currency}</p>
+                        <p><strong>Amount:</strong> ${tx.amount}</p>
+                        <p><strong>Timestamp:</strong> ${tx.timestamp}</p>
+                        <p><strong>Status:</strong> <span class="text-green-400">${tx.status}</span></p>
+                    </div>
+                `;
+
+                showMessage("Payment successful!", 'success');
+
+            } catch (error) {
+                showMessage(`Payment failed: ${error}`, 'error');
+            } finally {
+                // Reset button state
+                buttonText.textContent = 'Send Payment';
+                spinner.classList.add('hidden');
+                form.querySelector('button').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
